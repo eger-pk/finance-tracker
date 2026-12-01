@@ -6,3 +6,7 @@ data/real/
 secrets/
 docs/
 agents.md
+tests/manual_testing.py
+__pycache__/
+*.py[cod]
+transactions.csv
