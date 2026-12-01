@@ -12,6 +12,7 @@ def import_statement(input_path, output_path, rules):
         transactions = []
         n = 0
         date_count = merchant_count = amount_count = 0
+        c = Categorizer(rules)
         if not reader.fieldnames:
             print("CSV пустой или отсутствуют заголовки.")
             return 0
@@ -61,7 +62,7 @@ def import_statement(input_path, output_path, rules):
                     continue
 
                 transaction = Transaction(date.isoformat(), merchant, amount)
-                category = Categorizer(rules).categorize(transaction)
+                category = c.categorize(transaction)
                 transaction.category = category
                 transactions.append(transaction.to_dict())
 
