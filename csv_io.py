@@ -20,6 +20,7 @@ def load_transactions(path, rules):
         uncategorized_merchants = []
         transactions = []
         errors = []
+        c = Categorizer(rules)
         for row in reader:
             n += 1
             if len([1 for i in row if row[i]]) != 4:
@@ -49,15 +50,15 @@ def load_transactions(path, rules):
                     errors.append(f"Ошибка в строке {n}: сумма не положительна.")
                     continue
 
-
-            category = Categorizer(rules).categorize(Transaction(*row.values()))
+            transaction = Transaction(*row.values())
+            category = c.categorize(transaction)
             if category != "Прочее":
                 categorized += 1
             else:
                 uncategorized_merchants.append(row["merchant"])
-            row['category'] = category
+            transaction.category = category
 
-            transactions.append(row)
+            transactions.append(transaction)
 
         top_10 = Counter(uncategorized_merchants).most_common(10)
         try:

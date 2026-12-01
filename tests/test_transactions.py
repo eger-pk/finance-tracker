@@ -17,12 +17,12 @@ def test_full_cycle_csv(tmp_path):
     file_path = tmp_path/"tmp_csv.csv"
     original = [i.to_dict() for i in generate_transactions(5, 1)]
     write_transactions(original, file_path)
-    loaded, errors = load_transactions(file_path, 'fm')[0], load_transactions(file_path, 'fm')[1]
+    loaded, errors = [i.to_dict() for i in load_transactions(file_path, 'fm')[0]], load_transactions(file_path, 'fm')[1]
     assert original == loaded
     assert not errors
 
 
-def test_csv(tmp_path):
+def test_csv1(tmp_path):
     new_path = tmp_path / "csvfile.csv"
     old_csv = [{"date": "2026-11-23", "merchant": "Пятёрочка", "amount": 1, "category": "t"},
                {"date": "2026-11-", "merchant": "Покупка WB", "amount": 1, "category": "t"},
@@ -61,9 +61,9 @@ def test_coverage(tmp_path):
     assert categorized == 2
     assert len(transactions) - categorized == 1
     assert coverage == 66.67
-    assert transactions[0]["category"] == "Продукты"
-    assert transactions[1]["category"] == "Покупки"
-    assert transactions[2]["category"] == "Прочее"
+    assert transactions[0].category == "Продукты"
+    assert transactions[1].category == "Покупки"
+    assert transactions[2].category == "Прочее"
 
 
 def test_empty_csv(tmp_path):
@@ -104,12 +104,12 @@ def test_class_categorizer():
     assert (Categorizer('fm').categorize
             (Transaction('2026-12-01', 'Пят', 200))) == 'Прочее'
 
-def test_csv(tmp_path):
+def test_csv2(tmp_path):
     fp = tmp_path / "test_csv.csv"
-    tr = {'date': '2026-12-01', 'merchant': 'Пятёрочка', 'amount': 200, 'category': 'Продукты'}
-    write_transactions([tr], fp)
+    tr = Transaction('2026-12-01', 'Пятёрочка', 200, 'Продукты')
+    write_transactions([tr.to_dict()], fp)
     res = load_transactions(fp, 'fm')
-    assert res[0] == [tr]
+    assert [i.to_dict() for i in res[0]] == [tr.to_dict()]
     assert res[2] == 100
 
 def test_import(tmp_path):

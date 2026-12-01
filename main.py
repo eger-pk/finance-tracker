@@ -25,6 +25,5 @@ def generate_transactions(n, seed):
 
 if __name__ == "__main__":
     n, seed = map(int, input().split())
-    write_transactions(generate_transactions(n, seed), "transactions.csv")
-    print(load_transactions("tests/test_transactions.csv", 'fm'))
-
+    write_transactions([i.to_dict() for i in generate_transactions(n, seed)], "transactions.csv")
+    print(load_transactions("tests/test_transactions.csv", 'kw'))
