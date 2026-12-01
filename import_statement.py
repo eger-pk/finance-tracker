@@ -1,9 +1,11 @@
 from csv import DictReader
-from main import categorize, write_transactions
+from models import Transaction
+from categorize import Categorizer
+from csv_io import write_transactions
 import datetime, re
 
 
-def import_statement(input_path, output_path):
+def import_statement(input_path, output_path, rules):
     with open(input_path, 'r', encoding="utf-8", newline='') as csvfile:
         reader = DictReader(csvfile)
         errors = []
@@ -58,11 +60,10 @@ def import_statement(input_path, output_path):
                     errors.append(f"Неверный формат суммы в строке {n}")
                     continue
 
-                transactions.append({"date": date, "merchant": merchant, "amount": amount})
-
-            for i in transactions:
-                category = categorize(i, 'kw')
-                i["category"] = category
+                transaction = Transaction(date.isoformat(), merchant, amount)
+                category = Categorizer(rules).categorize(transaction)
+                transaction.category = category
+                transactions.append(transaction.to_dict())
 
             write_transactions(transactions, output_path)
             print("Импорт завершен.")
@@ -73,8 +74,3 @@ def import_statement(input_path, output_path):
         else:
             print("Ошибка названий столбцов/пустой файл. Импорт не завершен.")
             return 0
-
-
-input_path = input("Введите путь к файлу: ")
-
-import_statement(input_path, "transactions.csv")
