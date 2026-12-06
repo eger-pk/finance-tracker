@@ -1,5 +1,4 @@
 
-from categorize import merchants, key_words_of_merchants
 from csv_io import load_transactions
 import argparse, datetime
 from collections import defaultdict
@@ -30,12 +29,12 @@ def create_report(transactions, errors):
     else:
         k = None
     expenses_by_merchant = ("\n\nТоп 5 мерчантов по расходам:\n\n" +
-                            "\n".join(str(i[0]) for i in expenses_by_merchant[:k]))
+                            "\n".join(f"{i[0]:<15} {i[1]} руб." for i in expenses_by_merchant[:k]))
 
     if errors:
         errors_message = (("\n\nВАЖНО! Некоторые строки не были импортированы, "
                            "их значение не были учтены при расчете.\n"
-                           "(Ошибки выводятся по всем строкам файла, не только за выбранный месяц.\n\n") +
+                           "(Ошибки выводятся по всем строкам файла, не только за выбранный месяц.)\n\n") +
                           "\n".join(str(i) for i in errors))
     else:
         errors_message = ""
@@ -61,7 +60,10 @@ def main():
     if transactions:
         return create_report(transactions, errors)
     else:
-        return "Файл пустой/не удалось импортировать ни одну транзакцию/нет транзакций за выбранный месяц"
+        return ("Произошла ошибка. Возможные причины:\n"
+                "- Файл пустой.\n"
+                "- Не удалось импортировать ни одну транзакцию.\n"
+                "- Нет транзакций за выбранный месяц.")
 
 
 if __name__ == "__main__":

@@ -99,3 +99,38 @@ def test_main_file_not_found(tmp_path, monkeypatch):
     result = main()
 
     assert result == "Файл не найден"
+
+
+def test_main_invalid_month(monkeypatch):
+    monkeypatch.setattr(sys, "argv", [
+        "report.py",
+        "--file", "transactions.csv",
+        "--month", "2026/11"
+    ])
+
+    result = main()
+
+    assert "does not match format" in result
+
+
+def test_main_no_transactions_for_month(tmp_path, monkeypatch):
+    file_path = tmp_path / "transactions.csv"
+
+    transactions = [
+        Transaction("2026-10-01", "Магнит", 100, "Продукты").to_dict()
+    ]
+
+    write_transactions(transactions, file_path)
+
+    monkeypatch.setattr(sys, "argv", [
+        "report.py",
+        "--file", str(file_path),
+        "--month", "2026-11"
+    ])
+
+    result = main()
+
+    assert result == (
+        "Файл пустой/не удалось импортировать ни одну "
+        "транзакцию/нет транзакций за выбранный месяц"
+    )

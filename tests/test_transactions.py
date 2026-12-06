@@ -75,22 +75,53 @@ def test_empty_csv(tmp_path):
     assert len(errors) == 0
     assert coverage == 0
 
-# def test_top_merchants():
-#     top_10 = load_transactions("tests/test_transactions.csv", 'kw')[4]
-#     expected_top_10 = [
-#         ("Мерчант Альфа", 4),
-#         ("Мерчант Бета", 2),
-#         ("Мерчант Гамма", 1),
-#         ("Мерчант Дельта", 1),
-#         ("Мерчант Эпсилон", 1),
-#         ("Мерчант Дзета", 1),
-#         ("Мерчант Эта", 1),
-#         ("Мерчант Тета", 1),
-#         ("Мерчант Йота", 1),
-#         ("Мерчант Каппа", 1)
-#     ]
-#     assert expected_top_10 == top_10
-#     assert "Ozon" not in [i[0] for i in top_10]
+def test_top_merchants(tmp_path):
+    new_path = tmp_path / "transactions.csv"
+
+    merchants = [
+        ("Мерчант Альфа", 4),
+        ("Мерчант Бета", 2),
+        ("Мерчант Гамма", 1),
+        ("Мерчант Дельта", 1),
+        ("Мерчант Эпсилон", 1),
+        ("Мерчант Дзета", 1),
+        ("Мерчант Эта", 1),
+        ("Мерчант Тета", 1),
+        ("Мерчант Йота", 1),
+        ("Мерчант Каппа", 1),
+        ("Ozon", 1)
+    ]
+
+    old_csv = []
+
+    for merchant, count in merchants:
+        for i in range(count):
+            old_csv.append({
+                "date": "2026-11-23",
+                "merchant": merchant,
+                "amount": 1,
+                "category": "t"
+            })
+
+    write_transactions(old_csv, new_path)
+
+    top_10 = load_transactions(new_path, "kw")[4]
+
+    expected_top_10 = [
+        ("Мерчант Альфа", 4),
+        ("Мерчант Бета", 2),
+        ("Мерчант Гамма", 1),
+        ("Мерчант Дельта", 1),
+        ("Мерчант Эпсилон", 1),
+        ("Мерчант Дзета", 1),
+        ("Мерчант Эта", 1),
+        ("Мерчант Тета", 1),
+        ("Мерчант Йота", 1),
+        ("Мерчант Каппа", 1)
+    ]
+
+    assert expected_top_10 == top_10
+    assert "Ozon" not in [i[0] for i in top_10]
 
 def test_class_transaction1():
     assert (Transaction('2026-12-01', 'Пятерочка', 200).to_dict() ==
