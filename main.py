@@ -44,9 +44,9 @@ if __name__ == "__main__":
 
             break
         elif answer == '2':
-            input_path, output_path, rules = map(int, input("Введите исходный путь к файлу, новый путь и правила"
+            input_path, output_path, rules = input("Введите исходный путь к файлу, новый путь и правила"
                                                             " категоризации (fm для full match или kw для поиска по"
-                                                            " ключевым словам) через пробел:\n").split())
+                                                            " ключевым словам) через пробел:\n").split()
             import_statement(input_path, output_path, rules)
             break
         else:

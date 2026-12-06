@@ -10,3 +10,5 @@ tests/manual_testing.py
 __pycache__/
 *.py[cod]
 transactions.csv
+*.db
+*.sqlite3
